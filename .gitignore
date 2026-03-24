@@ -1,0 +1,8 @@
+.idea/
+.DS_Store
+**/.flattened-pom.xml
+**/.node/
+**/node_modules/
+**/dist/
+**/target/
+
