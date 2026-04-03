@@ -10,6 +10,7 @@ spring:
     password: CordysCRM@mysql
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
+    database-platform: org.hibernate.dialect.MariaDBDialect
     hibernate:
       ddl-auto: update
     open-in-view: false
