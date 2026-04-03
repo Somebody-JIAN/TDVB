@@ -1,6 +1,6 @@
 package cn.tdvb.api;
 
-import cn.tdvb.model.TodoItem;
+import cn.tdvb.model.TodoItemDTO;
 import cn.tdvb.security.AuthContextService;
 import cn.tdvb.security.AuthenticatedUser;
 import cn.tdvb.service.TodoService;
@@ -32,20 +32,20 @@ public class TodoController {
     }
 
     @GetMapping
-    public List<TodoItem> listTodos() {
+    public List<TodoItemDTO> listTodos() {
         AuthenticatedUser user = authContextService.requireCurrentUser();
         return todoService.list(user.id());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TodoItem createTodo(@RequestBody @Valid CreateTodoRequest request) {
+    public TodoItemDTO createTodo(@RequestBody @Valid CreateTodoRequest request) {
         AuthenticatedUser user = authContextService.requireCurrentUser();
         return todoService.create(user.id(), request.title().trim());
     }
 
     @PatchMapping("/{id}")
-    public TodoItem updateTodo(@PathVariable Long id, @RequestBody UpdateTodoRequest request) {
+    public TodoItemDTO updateTodo(@PathVariable Long id, @RequestBody UpdateTodoRequest request) {
         AuthenticatedUser user = authContextService.requireCurrentUser();
         return todoService.update(user.id(), id, request.title(), request.completed())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found"));

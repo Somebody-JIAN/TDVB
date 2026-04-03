@@ -1,5 +1,6 @@
 package cn.tdvb.api;
 
-public record UserResponse(Long id, String username) {
-}
+import cn.tdvb.entity.UserRole;
 
+public record UserResponse(Long id, String username, String email, String resourceID, UserRole role) {
+}

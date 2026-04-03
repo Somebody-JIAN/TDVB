@@ -6,6 +6,8 @@ import cn.tdvb.security.JwtService;
 import cn.tdvb.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,13 +32,13 @@ public class UserController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@RequestBody @Valid RegisterUserRequest request) {
-        return userService.register(request.username(), request.password());
+        return userService.register(request.username(), request.password(), request.email(), request.role());
     }
 
     @PostMapping("/login")
     public LoginResponse login(@RequestBody @Valid LoginRequest request) {
         UserResponse user = userService.login(request.username(), request.password());
-        String token = jwtService.generateToken(user.id(), user.username());
+        String token = jwtService.generateToken(user.id(), user.username(), user.role());
         return new LoginResponse(token, user);
     }
 
@@ -44,5 +46,11 @@ public class UserController {
     public UserResponse me() {
         AuthenticatedUser currentUser = authContextService.requireCurrentUser();
         return userService.me(currentUser);
+    }
+
+    @PatchMapping("/{id}/role")
+    public UserResponse updateRole(@PathVariable Long id, @RequestBody @Valid UpdateUserRoleRequest request) {
+        AuthenticatedUser currentUser = authContextService.requireCurrentUser();
+        return userService.updateUserRole(currentUser, id, request.role());
     }
 }

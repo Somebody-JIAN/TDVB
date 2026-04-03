@@ -1,5 +1,6 @@
 package cn.tdvb.security;
 
+import cn.tdvb.entity.UserRole;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -32,12 +33,13 @@ public class JwtService {
         this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(Long userId, String username) {
+    public String generateToken(Long userId, String username, UserRole role) {
         Instant now = Instant.now();
         Instant expiration = now.plusSeconds(expirationSeconds);
         return Jwts.builder()
             .subject(username)
             .claim("uid", userId)
+            .claim("role", role.name())
             .issuedAt(Date.from(now))
             .expiration(Date.from(expiration))
             .signWith(key)
@@ -51,10 +53,12 @@ public class JwtService {
             .parseSignedClaims(token)
             .getPayload();
         Number uid = claims.get("uid", Number.class);
+        String roleValue = claims.get("role", String.class);
         String username = claims.getSubject();
-        if (uid == null || username == null || username.isBlank()) {
+        if (uid == null || username == null || username.isBlank() || roleValue == null || roleValue.isBlank()) {
             throw new IllegalArgumentException("Token payload is invalid");
         }
-        return new AuthenticatedUser(uid.longValue(), username);
+        UserRole role = UserRole.valueOf(roleValue);
+        return new AuthenticatedUser(uid.longValue(), username, role);
     }
 }

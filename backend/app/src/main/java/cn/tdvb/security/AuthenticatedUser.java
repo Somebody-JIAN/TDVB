@@ -1,5 +1,6 @@
 package cn.tdvb.security;
 
-public record AuthenticatedUser(Long id, String username) {
-}
+import cn.tdvb.entity.UserRole;
 
+public record AuthenticatedUser(Long id, String username, UserRole role) {
+}

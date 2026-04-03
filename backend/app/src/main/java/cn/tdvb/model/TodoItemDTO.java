@@ -2,7 +2,7 @@ package cn.tdvb.model;
 
 import java.time.Instant;
 
-public record TodoItem(
+public record TodoItemDTO(
     Long id,
     String title,
     boolean completed,

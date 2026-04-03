@@ -1,7 +1,7 @@
 package cn.tdvb.service;
 
-import cn.tdvb.entity.TodoEntity;
-import cn.tdvb.model.TodoItem;
+import cn.tdvb.entity.TodoItem;
+import cn.tdvb.model.TodoItemDTO;
 import cn.tdvb.repository.TodoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +19,7 @@ public class TodoService {
     }
 
     @Transactional(readOnly = true)
-    public List<TodoItem> list(Long userId) {
+    public List<TodoItemDTO> list(Long userId) {
         return todoRepository.findAllByUserIdOrderByIdAsc(userId)
             .stream()
             .map(this::toModel)
@@ -27,8 +27,8 @@ public class TodoService {
     }
 
     @Transactional
-    public TodoItem create(Long userId, String title) {
-        TodoEntity entity = new TodoEntity();
+    public TodoItemDTO create(Long userId, String title) {
+        TodoItem entity = new TodoItem();
         entity.setTitle(title);
         entity.setCompleted(false);
         entity.setUserId(userId);
@@ -36,12 +36,12 @@ public class TodoService {
     }
 
     @Transactional
-    public Optional<TodoItem> update(Long userId, Long id, String title, Boolean completed) {
-        Optional<TodoEntity> existing = todoRepository.findByIdAndUserId(id, userId);
+    public Optional<TodoItemDTO> update(Long userId, Long id, String title, Boolean completed) {
+        Optional<TodoItem> existing = todoRepository.findByIdAndUserId(id, userId);
         if (existing.isEmpty()) {
             return Optional.empty();
         }
-        TodoEntity entity = existing.get();
+        TodoItem entity = existing.get();
         if (title != null && !title.isBlank()) {
             entity.setTitle(title.trim());
         }
@@ -53,7 +53,7 @@ public class TodoService {
 
     @Transactional
     public boolean delete(Long userId, Long id) {
-        Optional<TodoEntity> existing = todoRepository.findByIdAndUserId(id, userId);
+        Optional<TodoItem> existing = todoRepository.findByIdAndUserId(id, userId);
         if (existing.isEmpty()) {
             return false;
         }
@@ -61,13 +61,13 @@ public class TodoService {
         return true;
     }
 
-    private TodoItem toModel(TodoEntity entity) {
-        return new TodoItem(
+    private TodoItemDTO toModel(TodoItem entity) {
+        return new TodoItemDTO(
             entity.getId(),
             entity.getTitle(),
             entity.isCompleted(),
-            entity.getCreatedAt(),
-            entity.getUpdatedAt()
+            entity.getCreateTime(),
+            entity.getUpdateTime()
         );
     }
 }
