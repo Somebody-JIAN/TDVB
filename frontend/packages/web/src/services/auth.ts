@@ -11,6 +11,11 @@ export type LoginResponse = {
   user: UserInfo;
 };
 
+type PublicKeyResponse = {
+  publicKey: string;
+  publicKeyPem?: string;
+};
+
 const TOKEN_KEY = "democracy_todo_access_token";
 const USER_KEY = "democracy_todo_user";
 
@@ -74,3 +79,58 @@ export function restoreSession() {
   }
 }
 
+function toPem(publicKey: string): string {
+  if (publicKey.includes("BEGIN PUBLIC KEY")) {
+    return publicKey;
+  }
+  const chunks = publicKey.match(/.{1,64}/g)?.join("\n") ?? publicKey;
+  return `-----BEGIN PUBLIC KEY-----\n${chunks}\n-----END PUBLIC KEY-----`;
+}
+
+function pemToArrayBuffer(publicKey: string): ArrayBuffer {
+  const base64 = toPem(publicKey).replace("-----BEGIN PUBLIC KEY-----", "")
+    .replace("-----END PUBLIC KEY-----", "")
+    .replace(/\s+/g, "");
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+async function importPublicKey(publicKeyPem: string): Promise<CryptoKey> {
+  const keyData = pemToArrayBuffer(publicKeyPem);
+  return window.crypto.subtle.importKey(
+    "spki",
+    keyData,
+    {
+      name: "RSA-OAEP",
+      hash: "SHA-256"
+    },
+    false,
+    ["encrypt"]
+  );
+}
+
+export async function loadPublicKey(): Promise<string> {
+  const { data } = await api.get<PublicKeyResponse>("/auth/public-key");
+  return data.publicKeyPem ?? data.publicKey;
+}
+
+function arrayBufferToBase64(input: ArrayBuffer): string {
+  const bytes = new Uint8Array(input);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+export async function encryptPassword(rawPassword: string): Promise<string> {
+  const publicKeyPem = await loadPublicKey();
+  const publicKey = await importPublicKey(publicKeyPem);
+  const plaintext = new TextEncoder().encode(rawPassword);
+  const encrypted = await window.crypto.subtle.encrypt({ name: "RSA-OAEP" }, publicKey, plaintext);
+  return arrayBufferToBase64(encrypted);
+}

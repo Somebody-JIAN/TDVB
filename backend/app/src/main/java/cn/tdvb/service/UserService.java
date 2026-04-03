@@ -52,7 +52,7 @@ public class UserService {
 
         // admin 用户允许通过用户名登录
         if ("admin".equals(identity)) {
-            SystemUser admin = userRepository.findByUsername("admin")
+            SystemUser admin = userRepository.findByResourceID("admin_user")
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password"));
             if (!passwordEncoder.matches(rawPassword, admin.getPasswordHash())) {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
@@ -89,6 +89,17 @@ public class UserService {
         user.setPermission(resolvePermission(role));
         SystemUser saved = userRepository.save(user);
         return toResponse(saved);
+    }
+
+    @Transactional
+    public void changePassword(AuthenticatedUser operator, String oldRawPassword, String newRawPassword) {
+        SystemUser user = userRepository.findById(operator.id())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+        if (!passwordEncoder.matches(oldRawPassword, user.getPasswordHash())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Old password is incorrect");
+        }
+        user.setPasswordHash(passwordEncoder.encode(newRawPassword));
+        userRepository.save(user);
     }
 
     private UserResponse toResponse(SystemUser user) {

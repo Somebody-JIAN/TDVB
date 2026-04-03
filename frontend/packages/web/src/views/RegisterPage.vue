@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 
-import { api } from "../services/auth";
+import { api, encryptPassword } from "../services/auth";
 
 type UserInfo = {
   id: number;
@@ -15,6 +15,7 @@ const error = ref("");
 const success = ref("");
 const form = ref({
   username: "",
+  email: "",
   password: ""
 });
 
@@ -23,9 +24,11 @@ async function registerUser() {
   success.value = "";
   loading.value = true;
   try {
+    const encryptedPassword = await encryptPassword(form.value.password);
     const payload = {
       username: form.value.username.trim(),
-      password: form.value.password
+      email: form.value.email.trim().toLowerCase(),
+      encryptedPassword
     };
     const { data } = await api.post<UserInfo>("/users/register", payload);
     success.value = `用户 ${data.username} 注册成功，请登录`;
@@ -51,6 +54,7 @@ async function registerUser() {
       <h2>注册</h2>
       <form class="auth-form" @submit.prevent="registerUser">
         <input v-model="form.username" placeholder="用户名（3-64位）" />
+        <input v-model="form.email" type="email" placeholder="邮箱" />
         <input v-model="form.password" type="password" placeholder="密码（6-64位）" />
         <button type="submit" :disabled="loading">注册账号</button>
       </form>
@@ -60,4 +64,3 @@ async function registerUser() {
     </section>
   </div>
 </template>
-

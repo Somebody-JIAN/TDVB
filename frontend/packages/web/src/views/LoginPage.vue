@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 
-import { api, persistSession } from "../services/auth";
+import { api, encryptPassword, persistSession } from "../services/auth";
 
 type UserInfo = {
   id: number;
@@ -26,9 +26,10 @@ async function loginUser() {
   error.value = "";
   loading.value = true;
   try {
+    const encryptedPassword = await encryptPassword(form.value.password);
     const payload = {
       username: form.value.username.trim(),
-      password: form.value.password
+      encryptedPassword
     };
     const { data } = await api.post<LoginResponse>("/users/login", payload);
     persistSession(data.accessToken, data.user);
@@ -45,19 +46,17 @@ async function loginUser() {
 <template>
   <div class="page">
     <header class="hero">
-      <h1>tdvb</h1>
-      <p>登录后管理待办并查看投票优先级。</p>
+      <h1>TDVB</h1>
+      <p>投票式代办事项管理</p>
     </header>
     <section class="panel auth-panel">
       <h2>登录</h2>
       <form class="auth-form" @submit.prevent="loginUser">
-        <input v-model="form.username" placeholder="用户名" />
+        <input v-model="form.username" placeholder="请输入邮箱" />
         <input v-model="form.password" type="password" placeholder="密码" />
         <button type="submit" :disabled="loading">登录</button>
       </form>
       <p v-if="error" class="error">{{ error }}</p>
-      <p class="hint">还没有账号？<RouterLink to="/register">去注册</RouterLink></p>
     </section>
   </div>
 </template>
-
