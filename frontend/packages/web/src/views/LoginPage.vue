@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 
-import { api, encryptPassword, persistSession } from "../services/auth";
+import { api, encryptPassword, loadPublicKey, persistSession } from "../services/auth";
 
 type UserInfo = {
   id: number;
@@ -42,6 +42,10 @@ async function loginUser() {
     loading.value = false;
   }
 }
+
+onMounted(() => {
+  void loadPublicKey();
+});
 </script>
 
 <template>

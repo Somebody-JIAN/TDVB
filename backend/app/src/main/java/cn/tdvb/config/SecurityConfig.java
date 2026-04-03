@@ -30,8 +30,18 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/auth/public-key").permitAll()
-                .requestMatchers("/api/users/register", "/api/users/login").permitAll()
+                .requestMatchers("/api/auth/public-key", "/api/auth/**", "/auth/public-key", "/auth/**").permitAll()
+                .requestMatchers("/login", "/api/login").permitAll()
+                .requestMatchers(
+                    "/api/users/login",
+                    "/api/users/login/**",
+                    "/api/users/register",
+                    "/api/users/register/**",
+                    "/users/login",
+                    "/users/login/**",
+                    "/users/register",
+                    "/users/register/**"
+                ).permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated()
             )
