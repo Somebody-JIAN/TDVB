@@ -89,6 +89,143 @@ body {
   min-height: calc(100vh - 36px);
 }
 
+.dashboard-shell {
+  min-height: 100vh;
+  padding: 18px;
+  gap: 18px;
+}
+
+.dashboard-aside {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 8px 20px rgba(22, 42, 66, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.aside-top {
+  padding: 10px;
+}
+
+.left-menu {
+  border-right: 0 !important;
+}
+
+.aside-bottom {
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.user-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.user-link:hover {
+  color: #165fcd;
+}
+
+.dashboard-main {
+  padding: 0 !important;
+}
+
+.content-card {
+  min-height: calc(100vh - 36px);
+}
+
+.card-header {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.todo-creator {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.todo-list {
+  margin-top: 14px;
+}
+
+.todo-items {
+  display: grid;
+  gap: 10px;
+}
+
+.todo-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.todo-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.todo-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.todo-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.todo-title-row .done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.todo-detail {
+  margin: 8px 0 0 30px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.password-form {
+  max-width: 440px;
+}
+
+.todo-drawer-form {
+  padding-right: 8px;
+}
+
+.drawer-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.drawer-resize-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 10;
+}
+
 .hero h1 {
   margin: 0;
   font-size: 40px;
@@ -259,7 +396,20 @@ body {
     padding: 12px;
   }
 
+  .dashboard-shell {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .dashboard-aside {
+    width: 100% !important;
+  }
+
   .content-panel {
+    min-height: auto;
+  }
+
+  .content-card {
     min-height: auto;
   }
 
@@ -268,6 +418,10 @@ body {
   }
 
   .composer {
+    grid-template-columns: 1fr;
+  }
+
+  .todo-creator {
     grid-template-columns: 1fr;
   }
 

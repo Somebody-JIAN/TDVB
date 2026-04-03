@@ -9,7 +9,7 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      redirect: "/todos"
+      redirect: "/main"
     },
     {
       path: "/register",
@@ -22,6 +22,10 @@ const router = createRouter({
     },
     {
       path: "/todos",
+      redirect: "/main"
+    },
+    {
+      path: "/main",
       component: TodosPage,
       meta: { requiresAuth: true }
     }
@@ -38,7 +42,7 @@ router.beforeEach((to) => {
     return "/login";
   }
   if (to.meta.guestOnly && currentUser.value) {
-    return "/todos";
+    return "/main";
   }
   return true;
 });

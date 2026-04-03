@@ -88,6 +88,9 @@ function toPem(publicKey: string): string {
 }
 
 function pemToArrayBuffer(publicKey: string): ArrayBuffer {
+  if (!publicKey || !publicKey.trim()) {
+    throw new Error("Public key is empty");
+  }
   const base64 = toPem(publicKey).replace("-----BEGIN PUBLIC KEY-----", "")
     .replace("-----END PUBLIC KEY-----", "")
     .replace(/\s+/g, "");
@@ -100,21 +103,32 @@ function pemToArrayBuffer(publicKey: string): ArrayBuffer {
 }
 
 async function importPublicKey(publicKeyPem: string): Promise<CryptoKey> {
+  if (!window.isSecureContext || !window.crypto?.subtle) {
+    throw new Error("WebCrypto unavailable: please use HTTPS or localhost");
+  }
   const keyData = pemToArrayBuffer(publicKeyPem);
-  return window.crypto.subtle.importKey(
-    "spki",
-    keyData,
-    {
-      name: "RSA-OAEP",
-      hash: "SHA-256"
-    },
-    false,
-    ["encrypt"]
-  );
+  try {
+    return await withTimeout(
+      window.crypto.subtle.importKey(
+        "spki",
+        keyData,
+        {
+          name: "RSA-OAEP",
+          hash: "SHA-256"
+        },
+        false,
+        ["encrypt"]
+      ),
+      6000,
+      "Import public key timeout"
+    );
+  } catch (error) {
+    throw new Error(`Import public key failed: ${String(error)}`);
+  }
 }
 
 export async function loadPublicKey(): Promise<string> {
-  const { data } = await api.get<PublicKeyResponse>("/auth/public-key");
+  const { data } = await api.get<PublicKeyResponse>("/auth/public-key", { timeout: 6000 });
   return data.publicKeyPem ?? data.publicKey;
 }
 
@@ -131,6 +145,25 @@ export async function encryptPassword(rawPassword: string): Promise<string> {
   const publicKeyPem = await loadPublicKey();
   const publicKey = await importPublicKey(publicKeyPem);
   const plaintext = new TextEncoder().encode(rawPassword);
-  const encrypted = await window.crypto.subtle.encrypt({ name: "RSA-OAEP" }, publicKey, plaintext);
+  const encrypted = await withTimeout(
+    window.crypto.subtle.encrypt({ name: "RSA-OAEP" }, publicKey, plaintext),
+    6000,
+    "Encrypt password timeout"
+  );
   return arrayBufferToBase64(encrypted);
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(message)), ms);
+    promise
+      .then((value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((error) => {
+        window.clearTimeout(timer);
+        reject(error);
+      });
+  });
 }

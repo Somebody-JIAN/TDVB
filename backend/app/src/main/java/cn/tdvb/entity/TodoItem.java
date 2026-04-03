@@ -11,6 +11,12 @@ public class TodoItem extends BaseEntity {
     @Column(nullable = false, length = 255)
     private String title;
 
+    @Column(length = 2000)
+    private String detail;
+
+    @Column
+    private Integer priority;
+
     @Column(nullable = false)
     private boolean completed;
 
@@ -26,6 +32,22 @@ public class TodoItem extends BaseEntity {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getDetail() {
+        return detail;
+    }
+
+    public void setDetail(String detail) {
+        this.detail = detail;
+    }
+
+    public Integer getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Integer priority) {
+        this.priority = priority;
     }
 
     public boolean isCompleted() {
@@ -52,4 +74,3 @@ public class TodoItem extends BaseEntity {
         this.todoGroup = todoGroup;
     }
 }
-

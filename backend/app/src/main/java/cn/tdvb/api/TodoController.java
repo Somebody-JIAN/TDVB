@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -41,13 +42,19 @@ public class TodoController {
     @ResponseStatus(HttpStatus.CREATED)
     public TodoItemDTO createTodo(@RequestBody @Valid CreateTodoRequest request) {
         AuthenticatedUser user = authContextService.requireCurrentUser();
-        return todoService.create(user.id(), request.title().trim());
+        String title = resolveTitle(request.summary(), request.title());
+        String detail = normalizeDetail(request.detail());
+        Integer priority = normalizePriority(request.priority());
+        return todoService.create(user.id(), title, detail, priority, request.todoGroupId());
     }
 
     @PatchMapping("/{id}")
     public TodoItemDTO updateTodo(@PathVariable Long id, @RequestBody UpdateTodoRequest request) {
         AuthenticatedUser user = authContextService.requireCurrentUser();
-        return todoService.update(user.id(), id, request.title(), request.completed())
+        String title = resolveUpdateTitle(request.summary(), request.title());
+        String detail = normalizeDetail(request.detail());
+        Integer priority = normalizePriority(request.priority());
+        return todoService.update(user.id(), id, title, detail, priority, request.todoGroupId(), request.completed())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found"));
     }
 
@@ -58,5 +65,42 @@ public class TodoController {
         if (!todoService.delete(user.id(), id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found");
         }
+    }
+
+    private String resolveTitle(String summary, String title) {
+        if (StringUtils.hasText(summary)) {
+            return summary.trim();
+        }
+        if (StringUtils.hasText(title)) {
+            return title.trim();
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "summary is required");
+    }
+
+    private String resolveUpdateTitle(String summary, String title) {
+        if (StringUtils.hasText(summary)) {
+            return summary.trim();
+        }
+        if (StringUtils.hasText(title)) {
+            return title.trim();
+        }
+        return null;
+    }
+
+    private String normalizeDetail(String detail) {
+        if (!StringUtils.hasText(detail)) {
+            return null;
+        }
+        return detail.trim();
+    }
+
+    private Integer normalizePriority(Integer priority) {
+        if (priority == null) {
+            return null;
+        }
+        if (priority < 1 || priority > 5) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "priority should be between 1 and 5");
+        }
+        return priority;
     }
 }

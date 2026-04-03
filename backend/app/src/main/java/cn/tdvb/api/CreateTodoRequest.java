@@ -1,7 +1,10 @@
 package cn.tdvb.api;
 
-import jakarta.validation.constraints.NotBlank;
-
-public record CreateTodoRequest(@NotBlank String title) {
+public record CreateTodoRequest(
+    String title,
+    String summary,
+    String detail,
+    Integer priority,
+    Long todoGroupId
+) {
 }
-

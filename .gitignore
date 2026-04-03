@@ -30,3 +30,4 @@ replay_pid*
 **/dist/
 **/target/
 
+/frontend/pnpm-lock.yaml
